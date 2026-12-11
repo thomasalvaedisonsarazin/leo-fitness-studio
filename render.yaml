@@ -1,0 +1,15 @@
+# Render Blueprint for the ONLINE DEMO only (sample data, DEMO_MODE=true).
+# The gym itself uses the offline Windows install, not this.
+services:
+  - type: web
+    name: leo-checkin-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      - key: PORT
+        value: "7860"
