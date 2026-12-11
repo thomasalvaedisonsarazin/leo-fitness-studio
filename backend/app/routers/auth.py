@@ -12,7 +12,7 @@ from app.auth.security import (
 )
 from app.clock import now_utc
 from app.database import get_db
-from app.dependencies import client_key, get_current_user, login_limiter
+from app.dependencies import client_key, forbid_in_demo, get_current_user, login_limiter
 from app.models import RefreshToken, User
 from app.schemas import (
     ChangePasswordIn,
@@ -90,7 +90,7 @@ def me(user: User = Depends(get_current_user)) -> UserOut:
     return user_out(user)
 
 
-@router.post("/change-password", response_model=UserOut)
+@router.post("/change-password", response_model=UserOut, dependencies=[Depends(forbid_in_demo)])
 def change_password(
     body: ChangePasswordIn,
     user: User = Depends(get_current_user),

@@ -106,6 +106,16 @@ def test_code_is_case_and_space_insensitive(
     assert scan(client, kiosk, f"  {code.lower()} ")["result"] == "check_in"
 
 
+def test_number_only_code_uses_prefix(
+    client: TestClient, staff: dict[str, str], kiosk: dict[str, str]
+) -> None:
+    make_member(client, staff)  # LEO0001
+    r = scan(client, kiosk, "1")
+    assert r["result"] == "check_in"
+    assert r["member"]["code"] == "LEO0001"  # type: ignore[index]
+    assert scan(client, kiosk, "77")["reason"] == "NOT_FOUND"
+
+
 def test_forgotten_checkout_is_auto_closed_next_day(
     client: TestClient, staff: dict[str, str], kiosk: dict[str, str], clock: FixedClock
 ) -> None:

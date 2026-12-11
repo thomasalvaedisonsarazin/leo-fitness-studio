@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.adapters.door import get_adapter, sync_all
 from app.clock import local_today, now_utc
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import forbid_in_demo, get_current_user, require_admin
 from app.exceptions import BadRequestError, NotFoundError
 from app.models import AccessDevice, GymSettings, Member
 from app.schemas import AccessDeviceIn, AccessDeviceOut, ScanOut, SettingsIn, SettingsOut
@@ -27,7 +27,11 @@ def read_settings(db: Session = Depends(get_db)) -> GymSettings:
     return get_gym_settings(db)
 
 
-@router.put("/settings", response_model=SettingsOut, dependencies=[Depends(require_admin)])
+@router.put(
+    "/settings",
+    response_model=SettingsOut,
+    dependencies=[Depends(require_admin), Depends(forbid_in_demo)],
+)
 def write_settings(body: SettingsIn, db: Session = Depends(get_db)) -> GymSettings:
     if body.urgent_days >= body.soon_days:
         raise BadRequestError("The 'urgent' days must be fewer than the 'due soon' days")
@@ -48,12 +52,12 @@ def confirm_clock(db: Session = Depends(get_db)) -> GymSettings:
     return gs
 
 
-@router.post("/backup/run", dependencies=[Depends(require_admin)])
+@router.post("/backup/run", dependencies=[Depends(require_admin), Depends(forbid_in_demo)])
 def run_backup(db: Session = Depends(get_db)) -> dict[str, object]:
     return backup_service.run_backup(db)
 
 
-@router.get("/backup/download", dependencies=[Depends(require_admin)])
+@router.get("/backup/download", dependencies=[Depends(require_admin), Depends(forbid_in_demo)])
 def download_backup(tasks: BackgroundTasks) -> FileResponse:
     tmp = Path(tempfile.mkdtemp()) / f"leo-{local_today().isoformat()}.db"
     backup_service.snapshot(tmp)

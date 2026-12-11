@@ -57,6 +57,14 @@ def get_kiosk_device(
     return device
 
 
+def forbid_in_demo() -> None:
+    """The public demo shares one owner login: block changes that would lock others out."""
+    from app.config import settings
+
+    if settings.DEMO_MODE:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This is turned off in the demo version.")
+
+
 class RateLimiter:
     """Sliding-window limiter, in memory. Fine for this single-process app."""
 

@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-sans: 'Barlow', system-ui, sans-serif;
+
+  /* Brand, from the Leo shield logo */
+  --color-shield: #0e1a33;
+  --color-shield-2: #17284d;
+  --color-shield-3: #24396a;
+  --color-gold: #e3a33b;
+  --color-paper: #eef2f7;
+  --color-ink: #0e1a33;
+  --color-muted: #5b6782;
+  --color-line: #d5dce8;
+
+  /* Membership status: one meaning each, everywhere */
+  --color-st-active: #16a34a;
+  --color-st-soon: #fdba74;
+  --color-st-soon-ink: #431407;
+  --color-st-urgent: #f97316;
+  --color-st-urgent-ink: #1c0a00;
+  --color-st-denied: #dc2626;
+  --color-st-checkout: #24396a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

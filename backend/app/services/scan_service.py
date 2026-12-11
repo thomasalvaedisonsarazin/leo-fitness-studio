@@ -122,6 +122,10 @@ def scan(
     window = timedelta(seconds=gs.duplicate_window_seconds)
 
     member = db.scalar(select(Member).where(Member.member_code == code)) if code else None
+    if member is None and code.isdigit():
+        # Members may type just their number on the keypad: "12" -> "LEO0012".
+        code = f"{gs.member_code_prefix}{int(code):04d}"
+        member = db.scalar(select(Member).where(Member.member_code == code))
     if member is None:
         title, msg = denied_message(None, None)
         _log(db, code or raw_code, None, "denied", "NOT_FOUND", source, device_id)

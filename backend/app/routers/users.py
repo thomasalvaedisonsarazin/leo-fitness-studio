@@ -4,13 +4,14 @@ from sqlalchemy.orm import Session
 
 from app.auth.security import hash_secret
 from app.database import get_db
-from app.dependencies import require_admin
+from app.dependencies import forbid_in_demo, require_admin
 from app.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.models import User
 from app.routers.auth import ensure_pin_unique, user_out
 from app.schemas import UserCreate, UserOut, UserUpdate
 
 router = APIRouter(prefix="/api/users", tags=["users"], dependencies=[Depends(require_admin)])
+WRITE = [Depends(forbid_in_demo)]
 
 
 @router.get("", response_model=list[UserOut])
@@ -18,7 +19,7 @@ def list_users(db: Session = Depends(get_db)) -> list[UserOut]:
     return [user_out(u) for u in db.scalars(select(User).order_by(User.full_name))]
 
 
-@router.post("", response_model=UserOut, status_code=201)
+@router.post("", response_model=UserOut, status_code=201, dependencies=WRITE)
 def create_user(body: UserCreate, db: Session = Depends(get_db)) -> UserOut:
     email = body.email.lower()
     if db.scalar(select(User).where(User.email == email)):
@@ -37,7 +38,7 @@ def create_user(body: UserCreate, db: Session = Depends(get_db)) -> UserOut:
     return user_out(u)
 
 
-@router.put("/{user_id}", response_model=UserOut)
+@router.put("/{user_id}", response_model=UserOut, dependencies=WRITE)
 def update_user(
     user_id: int,
     body: UserUpdate,
