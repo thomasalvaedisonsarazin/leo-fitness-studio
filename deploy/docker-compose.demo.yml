@@ -1,0 +1,21 @@
+# ONLINE DEMO on the VPS (leogym.edsolution.co.in). Sample data only, resets nightly.
+# Listens on 127.0.0.1 only; nginx in front handles HTTPS.
+services:
+  leo-demo:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: leo-checkin-demo
+    container_name: leo-checkin-demo
+    restart: unless-stopped
+    environment:
+      DEMO_MODE: "true"
+      PORT: "7860"
+    ports:
+      - "127.0.0.1:7860:7860"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
