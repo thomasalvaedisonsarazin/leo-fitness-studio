@@ -47,7 +47,8 @@ whose membership is live.
 |-------|--------|
 | Backend | FastAPI + Python 3.11 |
 | Frontend | React + TypeScript + Vite |
-| Database | PostgreSQL + SQLAlchemy + Alembic |
+| Database | **SQLite file on the gym PC** (offline-first; decided 2026-12-11) via SQLAlchemy + Alembic, written portably so it can move to PostgreSQL later |
+| Deployment | **Runs fully offline on one Windows PC.** FastAPI serves the built React app. No internet, CDN or Docker needed at the gym. Cloud hosting to be decided with the client later. |
 | Auth | JWT (email + password) for staff/admin. Google OAuth not needed. Kiosk uses a device token. |
 | UI | Tailwind + Framer Motion (welcome popup animation) |
 | Payments | None for now (Phase 3: add later, likely Razorpay for India) |
