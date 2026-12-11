@@ -60,8 +60,35 @@ Store all datetimes as **UTC** through a `UTCDateTime` TypeDecorator (SQLite has
 support); convert to `Asia/Kolkata` only at the API/UI edge. Run Alembic with
 `render_as_batch=True` (needed for SQLite ALTER). No raw SQL.
 
-**LAN option:** bind `0.0.0.0` (configurable) so a tablet on the gym's Wi-Fi can open
-`http://<pc-ip>:8000/kiosk`. Default is `127.0.0.1`.
+### ONE LAPTOP, NO WI-FI, NO INTERNET (client constraint, 2026-12-11)
+
+The client has a single laptop at the entrance and no network of any kind. It is both the
+member kiosk and the staff computer. Consequences:
+
+- **Bind `127.0.0.1` only.** No LAN or tablet mode in Phase 1.
+- **Kiosk lock:** the laptop sits in kiosk mode (full-screen `/kiosk`) during opening hours.
+  Members must not be able to reach staff pages:
+  - staff open the panel with a hidden gesture (**Ctrl+Shift+L**, or tap the logo 5 times),
+    then enter a **4–6 digit staff PIN** (hashed, per user; `User.pin_hash`). This gives a
+    short-lived staff session (auto-locks back to the kiosk after 5 min idle).
+  - the kiosk device token is set up automatically on first run (no manual pasting): `setup.ps1`
+    creates a "Front Desk Laptop" KioskDevice.
+  - The Chrome/Edge `--kiosk` shortcut hides the address bar; `docs/INSTALL-GYM-PC.md` explains
+    how to exit it (Alt+F4) for staff only.
+- **Laptop power:** the install guide sets "never sleep when plugged in", "lid close = do
+  nothing", and Windows Update active hours outside 6 AM–9 PM. The app starts automatically
+  at login (Startup-folder shortcut to `start-leo.bat`, then the kiosk browser).
+  A battery gives some protection during power cuts.
+- **Clock check:** with no internet the laptop clock can't sync, and every time stamp depends
+  on it. The dashboard shows the laptop's current date/time prominently, and staff confirm it
+  is correct once a day ("Clock OK" button, logged). It warns if the clock ever goes backwards
+  (time earlier than the latest recorded visit).
+- **Backups off the laptop:** the daily backup also copies to a **USB pen drive** when one is
+  plugged in (any drive with a `LEO-BACKUP` folder). The dashboard shows "Last USB backup:
+  N days ago" and turns orange after 7 days. If this laptop is lost or broken, the USB copy is
+  the only copy left. Restore: `python -m app.cli restore <file>`.
+- **Biometric door (Phase 2):** must connect to the laptop by **Ethernet cable directly** (or
+  through a small offline switch) or by USB. No Wi-Fi or cloud. Confirm when choosing the device.
 
 ---
 
@@ -397,7 +424,9 @@ dashboard and CSV correct, **with Wi-Fi switched off**.
 - [ ] Open visits from earlier days are auto-closed, including after the PC was off overnight
 - [ ] Kiosk endpoints reject a missing/revoked token; the kiosk cannot reach staff endpoints
 - [ ] App works with no internet (no external network requests)
-- [ ] Daily backup file created; admin can download a snapshot
+- [ ] Daily backup file created; copied to a USB drive with a `LEO-BACKUP` folder when one is present; dashboard warns after 7 days without a USB backup
+- [ ] From the kiosk screen, staff pages are reachable only with Ctrl+Shift+L (or 5 logo taps) + a valid staff PIN; 5 min idle → back to the kiosk
+- [ ] Dashboard shows the laptop date/time; a warning appears if the clock goes backwards
 - [ ] Door adapter + mock: expired member → `disable_user` called
 - [ ] ≥ 80% backend coverage; lint + type-check clean
 
@@ -413,7 +442,9 @@ ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 REFRESH_TOKEN_EXPIRE_DAYS=7
 TIMEZONE=Asia/Kolkata
-HOST=127.0.0.1                      # 0.0.0.0 to allow a tablet on the gym Wi-Fi
+HOST=127.0.0.1                      # single laptop, no network: always localhost
+USB_BACKUP_MARKER=LEO-BACKUP        # folder name that marks a USB backup drive
+STAFF_IDLE_LOCK_MINUTES=5
 PORT=8000
 BACKUP_DIR=./backups
 BACKUP_KEEP=30
